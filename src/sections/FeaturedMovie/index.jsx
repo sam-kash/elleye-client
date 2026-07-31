@@ -1,0 +1,181 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { FaClock, FaStar, FaTicketAlt, FaPlay } from "react-icons/fa";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Button from "../../components/ui/Button";
+import Container from "../../components/ui/Container";
+import SectionTitle from "../../components/ui/SectionTitle";
+import TrailerModal from "../../components/ui/TrailerModal";
+import { SITE } from "../../constants/site";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const featuredMovieData = {
+  title: "Spider-Man: Brand New Day",
+  language: "English / Hindi (3D)",
+  duration: "2h 15m",
+  certificate: "U/A 13+",
+  rating: "8.6 IMDb",
+  audioFormat: "3D • Dolby Atmos / 7.1",
+  synopsis:
+    "Peter Parker navigates a new era in New York City, confronting powerful new threats while balancing his identity and duty on the big screen.",
+  poster: "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/spider-man-brand-new-day-et00380000.jpg",
+  showtimes: ["09:15 AM", "12:10 PM", "03:05 PM", "06:00 PM", "08:55 PM"],
+};
+
+export default function FeaturedMovie() {
+  const sectionRef = useRef(null);
+  const [trailerOpen, setTrailerOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (prefersReducedMotion) return undefined;
+
+    const context = gsap.context(() => {
+      const reveal = "[data-feature-reveal]";
+      const posterImage = "[data-feature-poster]";
+      const showtime = "[data-feature-showtime]";
+
+      gsap.set(reveal, { autoAlpha: 0, y: 44 });
+      gsap.set(posterImage, { scale: 1.1 });
+      gsap.set(showtime, { autoAlpha: 0, y: 12 });
+
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 78%",
+          once: true,
+        },
+        defaults: { ease: "power3.out" },
+      });
+
+      timeline
+        .to(reveal, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12 })
+        .to(posterImage, { scale: 1, duration: 1.25, ease: "power2.out" }, 0)
+        .to(showtime, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.08 }, 0.65);
+
+      gsap.to(posterImage, {
+        yPercent: 6,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => context.revert();
+  }, []);
+
+  function openBooking() {
+    window.open(SITE.bookingUrl, "_blank", "noopener,noreferrer");
+  }
+
+  return (
+    <>
+      <section
+        ref={sectionRef}
+        id="featured-movie"
+        className="relative z-30 bg-[#090909] py-24 md:-mt-16 md:py-28"
+      >
+        <Container>
+          <div data-feature-reveal>
+            <SectionTitle eyebrow="Featured Screening" title="Playing Today at Eleye" />
+          </div>
+
+          <article
+            data-feature-reveal
+            className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#171717] shadow-2xl shadow-black/60 md:grid md:grid-cols-[minmax(18rem,0.75fr)_1fr]"
+          >
+            <div className="relative aspect-[2/3] overflow-hidden md:aspect-auto md:min-h-[38rem]">
+              <img
+                data-feature-poster
+                src={featuredMovieData.poster}
+                alt={`${featuredMovieData.title} film poster`}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover will-change-transform"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = "/src/assets/images/featured-movie-poster.jpg";
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#171717]/60" />
+            </div>
+
+            <div className="flex flex-col justify-center px-6 py-10 sm:px-10 md:px-14 md:py-14">
+              <p data-feature-reveal className="mb-4 text-xs font-semibold uppercase tracking-[6px] text-[#F4DB25]">
+                BookMyShow Live Screening
+              </p>
+
+              <h2 data-feature-reveal className="font-['Bebas_Neue'] text-5xl leading-none text-white md:text-7xl">
+                {featuredMovieData.title}
+              </h2>
+
+              <div data-feature-reveal className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-zinc-300">
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <FaClock className="text-[#F4DB25]" /> {featuredMovieData.duration}
+                </span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs">{featuredMovieData.language}</span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs">{featuredMovieData.certificate}</span>
+                <span className="inline-flex items-center gap-2 font-semibold text-[#F4DB25]">
+                  <FaStar /> {featuredMovieData.rating}
+                </span>
+              </div>
+
+              <p data-feature-reveal className="mt-7 max-w-xl text-base leading-7 text-zinc-300 md:text-lg md:leading-8">
+                {featuredMovieData.synopsis}
+              </p>
+
+              <div data-feature-reveal className="mt-9">
+                <p className="mb-4 text-xs font-medium uppercase tracking-[4px] text-zinc-500">
+                  BookMyShow Available Showtimes
+                </p>
+                <div className="flex flex-wrap gap-3" aria-label="Today's showtimes">
+                  {featuredMovieData.showtimes.map((time) => (
+                    <button
+                      data-feature-showtime
+                      key={time}
+                      onClick={openBooking}
+                      className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-zinc-200 transition hover:border-[#F4DB25] hover:bg-[#F4DB25] hover:text-black"
+                    >
+                      {time}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div data-feature-reveal className="mt-10 flex flex-wrap items-center gap-4">
+                <Button type="button" onClick={openBooking}>
+                  <FaTicketAlt aria-hidden="true" />
+                  Book on BookMyShow
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={() => setTrailerOpen(true)}
+                  className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-semibold uppercase tracking-[2px] text-zinc-200 transition duration-300 hover:border-white hover:bg-white/15 focus:outline-none"
+                >
+                  <FaPlay className="text-[#F4DB25] text-xs" />
+                  Watch Trailer
+                </button>
+              </div>
+            </div>
+          </article>
+        </Container>
+      </section>
+
+      <TrailerModal
+        isOpen={trailerOpen}
+        onClose={() => setTrailerOpen(false)}
+        title={featuredMovieData.title}
+        videoId="JfVOs4VSpmA"
+      />
+    </>
+  );
+}

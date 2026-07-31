@@ -1,0 +1,86 @@
+import { useLayoutEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import MovieCard from "../../components/MovieCard/MovieCard";
+import Container from "../../components/ui/Container";
+import SectionTitle from "../../components/ui/SectionTitle";
+import { SITE } from "../../constants/site";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const movies = [
+  {
+    title: "Spider-Man: Brand New Day",
+    language: "English (3D)",
+    duration: "2h 15m",
+    certificate: "U/A 13+",
+    showtimes: ["12:10 PM", "01:15 PM", "06:00 PM", "08:55 PM"],
+    poster: "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/spider-man-brand-new-day-et00380000.jpg",
+  },
+  {
+    title: "Spider-Man: Brand New Day",
+    language: "Hindi (3D)",
+    duration: "2h 15m",
+    certificate: "U/A 13+",
+    showtimes: ["09:15 AM", "03:05 PM", "07:45 PM"],
+    poster: "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/spider-man-brand-new-day-et00380000.jpg",
+  },
+  {
+    title: "Koka Deuta Nati Aru Hati 2",
+    language: "Assamese (2D)",
+    duration: "2h 05m",
+    certificate: "U/A 13+",
+    showtimes: ["04:30 PM"],
+    poster: "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/koka-deuta-nati-aru-hati-2-et00390000.jpg",
+  },
+];
+
+export default function Movies() {
+  const sectionRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return undefined;
+    }
+
+    const context = gsap.context(() => {
+      gsap.set("[data-movies-reveal]", { autoAlpha: 0, y: 40 });
+      gsap.to("[data-movies-reveal]", {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.75,
+        stagger: 0.14,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 76%",
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => context.revert();
+  }, []);
+
+  function openBooking() {
+    window.open(SITE.bookingUrl, "_blank", "noopener,noreferrer");
+  }
+
+  return (
+    <section ref={sectionRef} id="movies" className="bg-[#090909] py-20 md:py-28">
+      <Container>
+        <div data-movies-reveal>
+          <SectionTitle eyebrow="Now Showing at Eleye" title="Current Screenings" />
+        </div>
+
+        <div className="-mr-6 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-5 pr-6 [scrollbar-width:none] md:mr-0 md:grid md:grid-cols-3 md:overflow-visible md:pr-0">
+          {movies.map((movie, idx) => (
+            <div data-movies-reveal key={`${movie.title}-${movie.language}-${idx}`}>
+              <MovieCard movie={movie} onBook={openBooking} />
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
