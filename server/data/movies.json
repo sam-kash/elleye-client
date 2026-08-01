@@ -1,100 +1,51 @@
 [
   {
-    "id": "spiderman-brand-new-day-eng",
     "title": "Spider-Man: Brand New Day",
     "language": "English (3D)",
     "duration": "2h 15m",
     "certificate": "U/A 13+",
     "imdbRating": "8.6",
-    "format": "3D • Dolby Atmos / 7.1",
     "synopsis": "Peter Parker navigates a new era in New York City facing unseen threats while balancing life and duty.",
-    "poster": "https://image.tmdb.org/t/p/w1280/iPOn6DinuVyLY17YM9mKuPofV08.jpg",
     "showtimes": [
       {
         "time": "12:10 PM",
         "category": "Afternoon",
-        "audio": "Dolby Atmos",
-        "status": "Fast Filling",
         "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
       },
       {
         "time": "01:15 PM",
         "category": "Afternoon",
-        "audio": "Dolby 7.1",
-        "status": "Available",
         "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
       },
       {
         "time": "06:00 PM",
         "category": "Evening",
-        "audio": "Dolby Atmos",
-        "status": "Fast Filling",
         "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
       },
       {
         "time": "08:55 PM",
         "category": "Night",
-        "audio": "Dolby Atmos",
-        "status": "Available",
         "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
       }
     ],
-    "updatedAt": "2026-08-01T05:10:12.984Z"
+    "poster": "https://image.tmdb.org/t/p/w500/iPOn6DinuVyLY17YM9mKuPofV08.jpg",
+    "updatedAt": "2026-08-01T12:40:23.707Z"
   },
   {
-    "id": "spiderman-brand-new-day-hin",
-    "title": "Spider-Man: Brand New Day",
-    "language": "Hindi (3D)",
-    "duration": "2h 15m",
-    "certificate": "U/A 13+",
-    "imdbRating": "8.6",
-    "format": "3D • Dolby Atmos",
-    "synopsis": "Peter Parker navigates a new era in New York City facing unseen threats while balancing life and duty.",
-    "poster": "https://image.tmdb.org/t/p/w1280/iPOn6DinuVyLY17YM9mKuPofV08.jpg",
-    "showtimes": [
-      {
-        "time": "09:15 AM",
-        "category": "Morning",
-        "audio": "Dolby Atmos",
-        "status": "Available",
-        "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
-      },
-      {
-        "time": "03:05 PM",
-        "category": "Afternoon",
-        "audio": "Dolby Atmos",
-        "status": "Fast Filling",
-        "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
-      },
-      {
-        "time": "07:45 PM",
-        "category": "Night",
-        "audio": "Dolby 7.1",
-        "status": "Available",
-        "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
-      }
-    ],
-    "updatedAt": "2026-08-01T05:10:12.205Z"
-  },
-  {
-    "id": "koka-deuta-nati-aru-hati-2",
     "title": "Koka Deuta Nati Aru Hati 2",
     "language": "Assamese (2D)",
     "duration": "2h 05m",
     "certificate": "U/A 13+",
     "imdbRating": "8.2",
-    "format": "2D • Dolby 7.1",
     "synopsis": "A heartwarming family adventure set in the lush landscapes of Assam celebrating love and heritage.",
-    "poster": "https://image.tmdb.org/t/p/w1280/mMA1Qdn3OncwNoKpT3jkqmL8KOt.jpg",
     "showtimes": [
       {
         "time": "04:30 PM",
         "category": "Evening",
-        "audio": "Dolby 7.1",
-        "status": "Available",
         "bookingUrl": "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/20260801"
       }
     ],
-    "updatedAt": "2026-08-01T05:10:12.736Z"
+    "poster": "https://image.tmdb.org/t/p/w500/mMA1Qdn3OncwNoKpT3jkqmL8KOt.jpg",
+    "updatedAt": "2026-08-01T12:40:23.836Z"
   }
 ]

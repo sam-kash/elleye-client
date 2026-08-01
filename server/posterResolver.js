@@ -1,46 +1,49 @@
-import fetch from 'node-fetch';
+import fetch from "node-fetch";
 
-/**
- * Resolves a high-resolution poster for a given movie title.
- * Priority:
- * 1. TMDB API (if TMDB_API_KEY is configured in env)
- * 2. OMDb API (if OMDB_API_KEY is configured in env)
- * 3. Fallback to existing scraped poster URL
- */
-export async function getHighResPoster(title, fallbackUrl = '') {
-  const tmdbKey = process.env.TMDB_API_KEY;
-  const omdbKey = process.env.OMDB_API_KEY;
+const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+const FALLBACK_POSTER =
+  "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80";
 
-  // Strategy 1: TMDB Lookup
-  if (tmdbKey) {
-    try {
-      const searchUrl = `https://api.themoviedb.org/3/search/movie?api_key=${tmdbKey}&query=${encodeURIComponent(title)}`;
-      const res = await fetch(searchUrl);
-      const data = await res.json();
+export async function getHighResPoster(title, fallbackScrapedPoster = null) {
+  // Read process.env dynamically inside the function
+  const TMDB_API_KEY = process.env.TMDB_API_KEY;
 
-      if (data.results && data.results.length > 0 && data.results[0].poster_path) {
-        return `https://image.tmdb.org/t/p/w1280${data.results[0].poster_path}`;
-      }
-    } catch (error) {
-      console.warn(`[PosterResolver] TMDB lookup failed for "${title}":`, error.message);
-    }
+  if (!TMDB_API_KEY) {
+    console.log(`[PosterResolver] TMDB_API_KEY missing in process.env at runtime!`);
+    return fallbackScrapedPoster || FALLBACK_POSTER;
   }
 
-  // Strategy 2: OMDb Lookup
-  if (omdbKey) {
-    try {
-      const omdbUrl = `http://www.omdbapi.com/?apikey=${omdbKey}&t=${encodeURIComponent(title)}`;
-      const res = await fetch(omdbUrl);
-      const data = await res.json();
+  try {
+    // Clean title: split by colon or dash to maximize hit rate
+    const simplifiedTitle = title.split(":")[0].split("-")[0].trim();
+    const query = encodeURIComponent(simplifiedTitle);
 
-      if (data.Response === 'True' && data.Poster && data.Poster !== 'N/A') {
-        return data.Poster;
+    const res = await fetch(
+      `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${query}`
+    );
+    const data = await res.json();
+
+    if (data.results && data.results.length > 0) {
+      const match = data.results.find((m) => m.poster_path);
+      if (match) {
+        console.log(`[PosterResolver] TMDB match found for "${title}" -> "${match.title}"`);
+        return `${TMDB_IMAGE_BASE}${match.poster_path}`;
       }
-    } catch (error) {
-      console.warn(`[PosterResolver] OMDb lookup failed for "${title}":`, error.message);
     }
+
+    console.log(`[PosterResolver] No TMDB results found for query: "${simplifiedTitle}"`);
+  } catch (err) {
+    console.error(`[PosterResolver] TMDB fetch error for "${title}":`, err.message);
   }
 
-  // Strategy 3: Return original scraped poster or a dark cinematic placeholder
-  return fallbackUrl || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1000&auto=format&fit=crop';
+  // Fallback to scraped poster if valid, otherwise Unsplash
+  if (
+    fallbackScrapedPoster &&
+    fallbackScrapedPoster.startsWith("http") &&
+    !fallbackScrapedPoster.includes("bmscdn.com")
+  ) {
+    return fallbackScrapedPoster;
+  }
+
+  return FALLBACK_POSTER;
 }
