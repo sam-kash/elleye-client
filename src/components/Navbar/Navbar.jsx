@@ -18,7 +18,6 @@ export default function Navbar() {
     { name: "Now Showing", href: "#movies" },
     { name: "Showtimes", href: "#showtimes" },
     { name: "Experience", href: "#experience" },
-    { name: "Coming Soon", href: "#coming-soon" },
     { name: "Gallery", href: "#gallery" },
     { name: "Location", href: "#location" },
   ];
@@ -36,7 +35,7 @@ export default function Navbar() {
             : "border-b border-transparent bg-gradient-to-b from-black/90 via-black/40 to-transparent py-6 md:py-8"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 sm:px-10">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 md:px-12 lg:px-16">
           {/* Logo */}
           <a href="#" className="group flex flex-col focus:outline-none">
             <span className="font-['Bebas_Neue'] text-3xl tracking-[4px] text-[#F4DB25] transition-transform duration-300 group-hover:scale-105 sm:text-4xl">

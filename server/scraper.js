@@ -11,7 +11,7 @@ const BOOKMYSHOW_BASE_URL =
   "https://in.bookmyshow.com/cinemas/jorhat/eleye-multiplex-jorhat/buytickets/ELYE/";
 
 export async function scrapeBookMyShow(dateStr) {
-  const targetDate = dateStr || getTodayDateString();
+  const targetDate = formatDateForBMS(dateStr);
   const url = `${BOOKMYSHOW_BASE_URL}${targetDate}`;
   console.log(`[Scraper] Starting Playwright scraper for URL: ${url}`);
 
@@ -19,43 +19,97 @@ export async function scrapeBookMyShow(dateStr) {
   try {
     browser = await chromium.launch({
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-blink-features=AutomationControlled",
+      ],
     });
 
     const context = await browser.newContext({
       userAgent:
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      viewport: { width: 1280, height: 800 },
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      viewport: { width: 1366, height: 768 },
+      extraHTTPHeaders: {
+        "accept-language": "en-US,en;q=0.9",
+        accept:
+          "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+      },
     });
 
     const page = await context.newPage();
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForTimeout(4000);
+
+    // Bypass webdriver detection flags
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "webdriver", { get: () => false });
+    });
+
+    // Navigate and wait for network activity to settle
+    await page
+      .goto(url, { waitUntil: "networkidle", timeout: 45000 })
+      .catch(async () => {
+        console.log(
+          "[Scraper] Network idle timeout reached, proceeding with page state..."
+        );
+      });
+
+    // Scroll down to trigger lazy-loaded images & movie containers
+    await page.evaluate(async () => {
+      window.scrollBy(0, 800);
+      await new Promise((res) => setTimeout(res, 1000));
+      window.scrollBy(0, 800);
+    });
+
+    await page.waitForTimeout(2000);
 
     const moviesData = await page.evaluate(() => {
-      const movieElements = document.querySelectorAll(".showtimes-cell, .list-item, [data-[#showtimes]]");
       const results = [];
 
-      // Try selecting standard BookMyShow elements
-      const containerList = document.querySelectorAll("li.showtimes-cell, div.movie-card, .showtimes-container");
+      // Broad collection of BookMyShow container selectors across web/mobile layouts
+      const containerList = document.querySelectorAll(
+        "li.showtimes-cell, .list-item, div.movie-card, .showtimes-container, div[data-id], .php-showtimes, [data-movie-id], div[class*='CinemaShowtimes'], div[class*='MovieCard'], div.showtimes-movie-container"
+      );
 
       containerList.forEach((el) => {
-        const titleEl = el.querySelector(".name, .movie-name, a.showtimes-movie-name");
+        const titleEl = el.querySelector(
+          ".name, .movie-name, a.showtimes-movie-name, .title, a[href*='/movies/'], .__movie-name, div[class*='MovieTitle']"
+        );
         const title = titleEl ? titleEl.textContent.trim() : "";
 
-        const langFormatEl = el.querySelector(".lang-format, .format-label");
+        const langFormatEl = el.querySelector(
+          ".lang-format, .format-label, .language-format, .screen-format, span[class*='Language']"
+        );
         const langFormat = langFormatEl ? langFormatEl.textContent.trim() : "";
 
-        const showtimeEls = el.querySelectorAll(".showtime-pill, .showtime-link, .time-cell");
+        const imgEl = el.querySelector("img");
+        let poster = null;
+        if (imgEl) {
+          poster =
+            imgEl.getAttribute("data-src") ||
+            imgEl.getAttribute("data-lazy") ||
+            imgEl.src ||
+            null;
+        }
+
+        const showtimeEls = el.querySelectorAll(
+          ".showtime-pill, .showtime-link, .time-cell, ._time, .time-text, a[data-cat], a[href*='/buytickets/']"
+        );
         const showtimes = [];
 
         showtimeEls.forEach((st) => {
           const timeText = st.textContent.trim();
-          const href = st.getAttribute("href") || st.querySelector("a")?.getAttribute("href") || "";
-          if (timeText) {
+          const href =
+            st.getAttribute("href") ||
+            st.querySelector("a")?.getAttribute("href") ||
+            "";
+          if (timeText && timeText.length <= 12) {
             showtimes.push({
               time: timeText,
-              bookingUrl: href ? (href.startsWith("http") ? href : `https://in.bookmyshow.com${href}`) : "",
+              bookingUrl: href
+                ? href.startsWith("http")
+                  ? href
+                  : `https://in.bookmyshow.com${href}`
+                : "",
             });
           }
         });
@@ -63,6 +117,7 @@ export async function scrapeBookMyShow(dateStr) {
         if (title) {
           results.push({
             title,
+            poster,
             language: langFormat || "Assamese / Hindi / English",
             showtimes,
           });
@@ -82,8 +137,14 @@ export async function scrapeBookMyShow(dateStr) {
         movies: moviesData,
       };
       fs.writeFileSync(DATA_FILE, JSON.stringify(payload, null, 2));
-      console.log(`[Scraper] Successfully updated ${moviesData.length} movies.`);
-      return payload;
+      console.log(
+        `[Scraper] Successfully scraped & updated ${moviesData.length} movies.`
+      );
+      return moviesData;
+    } else {
+      console.log(
+        "[Scraper] No movie containers matched selectors. Fallback activated."
+      );
     }
   } catch (error) {
     console.error("[Scraper] Error running scraper:", error.message);
@@ -97,9 +158,16 @@ export function getFallbackData(url = BOOKMYSHOW_BASE_URL) {
   if (fs.existsSync(DATA_FILE)) {
     try {
       const raw = fs.readFileSync(DATA_FILE, "utf-8");
-      return JSON.parse(raw);
+      if (raw && raw.trim().length > 0) {
+        const parsed = JSON.parse(raw);
+        if (parsed.movies && parsed.movies.length > 0) {
+          return parsed.movies;
+        }
+      }
     } catch (e) {
-      console.error("[Scraper] Failed to read cached data.json", e);
+      console.warn(
+        "[Scraper] Corrupted or empty data.json detected. Re-populating with default fallback..."
+      );
     }
   }
 
@@ -109,40 +177,54 @@ export function getFallbackData(url = BOOKMYSHOW_BASE_URL) {
     bookingUrl: url || BOOKMYSHOW_BASE_URL,
     movies: [
       {
-        title: "The Last Light",
-        language: "English 2D",
-        duration: "2h 08m",
+        title: "Spider-Man: Brand New Day",
+        language: "English (3D)",
+        duration: "2h 15m",
         certificate: "U/A 13+",
-        imdbRating: "8.4",
+        imdbRating: "8.6",
         synopsis:
-          "A quiet, luminous story about the moments that remain after the lights go down—and the courage it takes to begin again.",
+          "Peter Parker navigates a new era in New York City facing unseen threats while balancing life and duty.",
         showtimes: [
-          { time: "10:30 AM", category: "Morning", bookingUrl: url },
-          { time: "01:45 PM", category: "Afternoon", bookingUrl: url },
-          { time: "05:10 PM", category: "Evening", bookingUrl: url },
-          { time: "08:30 PM", category: "Night", bookingUrl: url },
+          { time: "12:10 PM", category: "Afternoon", bookingUrl: url },
+          { time: "01:15 PM", category: "Afternoon", bookingUrl: url },
+          { time: "06:00 PM", category: "Evening", bookingUrl: url },
+          { time: "08:55 PM", category: "Night", bookingUrl: url },
         ],
       },
       {
-        title: "Echo Room",
-        language: "Assamese / Hindi 2D",
-        duration: "1h 52m",
+        title: "Koka Deuta Nati Aru Hati 2",
+        language: "Assamese (2D)",
+        duration: "2h 05m",
         certificate: "U/A 13+",
-        imdbRating: "8.1",
+        imdbRating: "8.2",
         synopsis:
-          "An intense psychological drama following voice archives discovered in an abandoned studio deep within Assam.",
+          "A heartwarming family adventure set in the lush landscapes of Assam celebrating love and heritage.",
         showtimes: [
-          { time: "11:15 AM", category: "Morning", bookingUrl: url },
-          { time: "02:30 PM", category: "Afternoon", bookingUrl: url },
-          { time: "06:20 PM", category: "Evening", bookingUrl: url },
-          { time: "09:40 PM", category: "Night", bookingUrl: url },
+          { time: "04:30 PM", category: "Evening", bookingUrl: url },
         ],
       },
     ],
   };
 
-  fs.writeFileSync(DATA_FILE, JSON.stringify(defaultData, null, 2));
-  return defaultData;
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(defaultData, null, 2));
+  } catch (e) {
+    console.error("[Scraper] Failed to write fallback data.json:", e.message);
+  }
+
+  return defaultData.movies;
+}
+
+function formatDateForBMS(inputDate) {
+  if (!inputDate) return getTodayDateString();
+  
+  // Strip any non-digit characters (e.g. 2026-08-01 -> 20260801)
+  const cleaned = String(inputDate).replace(/\D/g, "");
+  if (cleaned.length === 8) {
+    return cleaned;
+  }
+  
+  return getTodayDateString();
 }
 
 function getTodayDateString() {

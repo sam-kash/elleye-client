@@ -35,9 +35,6 @@ export default function Footer() {
             <a href="#experience" className="transition hover:text-[#F4DB25]">
               Experience
             </a>
-            <a href="#coming-soon" className="transition hover:text-[#F4DB25]">
-              Coming Soon
-            </a>
             <a href="#location" className="transition hover:text-[#F4DB25]">
               Location
             </a>
