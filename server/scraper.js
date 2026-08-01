@@ -19,34 +19,58 @@ export async function scrapeBookMyShow(dateStr) {
   try {
     browser = await chromium.launch({
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-blink-features=AutomationControlled"
+      ],
     });
 
     const context = await browser.newContext({
       userAgent:
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      viewport: { width: 1280, height: 800 },
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      viewport: { width: 1366, height: 768 },
+      extraHTTPHeaders: {
+        "accept-language": "en-US,en;q=0.9",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+      }
     });
 
     const page = await context.newPage();
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForTimeout(4000);
+    
+    // Bypass webdriver detection flags
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    });
+
+    // Navigate and wait for network activity to settle
+    await page.goto(url, { waitUntil: "networkidle", timeout: 45000 }).catch(async () => {
+      console.log("[Scraper] Network idle timeout reached, proceeding with page state...");
+    });
+
+    // Scroll down slightly to trigger lazy-loaded movie blocks
+    await page.evaluate(() => window.scrollBy(0, 500));
+    await page.waitForTimeout(2000);
 
     const moviesData = await page.evaluate(() => {
-      const movieElements = document.querySelectorAll(".showtimes-cell, .list-item, [data-[#showtimes]]");
       const results = [];
 
-      // Try selecting standard BookMyShow elements
-      const containerList = document.querySelectorAll("li.showtimes-cell, div.movie-card, .showtimes-container");
+      // Broad collection of BookMyShow container selectors across web/mobile layouts
+      const containerList = document.querySelectorAll(
+        "li.showtimes-cell, .list-item, div.movie-card, .showtimes-container, div[data-id], .php-showtimes, [data-movie-id]"
+      );
 
       containerList.forEach((el) => {
-        const titleEl = el.querySelector(".name, .movie-name, a.showtimes-movie-name");
+        const titleEl = el.querySelector(".name, .movie-name, a.showtimes-movie-name, .title, a[href*='/movies/'], .__movie-name");
         const title = titleEl ? titleEl.textContent.trim() : "";
 
-        const langFormatEl = el.querySelector(".lang-format, .format-label");
+        const langFormatEl = el.querySelector(".lang-format, .format-label, .language-format, .screen-format");
         const langFormat = langFormatEl ? langFormatEl.textContent.trim() : "";
 
-        const showtimeEls = el.querySelectorAll(".showtime-pill, .showtime-link, .time-cell");
+        const imgEl = el.querySelector("img");
+        const poster = imgEl ? (imgEl.src || imgEl.getAttribute("data-src")) : null;
+
+        const showtimeEls = el.querySelectorAll(".showtime-pill, .showtime-link, .time-cell, ._time, .time-text, a[data-cat]");
         const showtimes = [];
 
         showtimeEls.forEach((st) => {
@@ -63,6 +87,7 @@ export async function scrapeBookMyShow(dateStr) {
         if (title) {
           results.push({
             title,
+            poster,
             language: langFormat || "Assamese / Hindi / English",
             showtimes,
           });
@@ -83,7 +108,9 @@ export async function scrapeBookMyShow(dateStr) {
       };
       fs.writeFileSync(DATA_FILE, JSON.stringify(payload, null, 2));
       console.log(`[Scraper] Successfully updated ${moviesData.length} movies.`);
-      return payload;
+      return moviesData;
+    } else {
+      console.log("[Scraper] No movie containers matched selectors. Fallback activated.");
     }
   } catch (error) {
     console.error("[Scraper] Error running scraper:", error.message);
@@ -97,7 +124,10 @@ export function getFallbackData(url = BOOKMYSHOW_BASE_URL) {
   if (fs.existsSync(DATA_FILE)) {
     try {
       const raw = fs.readFileSync(DATA_FILE, "utf-8");
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (parsed.movies && parsed.movies.length > 0) {
+        return parsed.movies;
+      }
     } catch (e) {
       console.error("[Scraper] Failed to read cached data.json", e);
     }
@@ -142,7 +172,7 @@ export function getFallbackData(url = BOOKMYSHOW_BASE_URL) {
   };
 
   fs.writeFileSync(DATA_FILE, JSON.stringify(defaultData, null, 2));
-  return defaultData;
+  return defaultData.movies;
 }
 
 function getTodayDateString() {

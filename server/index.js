@@ -1,44 +1,51 @@
-import express from "express";
-import cors from "cors";
-import { scrapeBookMyShow, getFallbackData } from "./scraper.js";
+import express from 'express';
+import cors from 'cors';
+import fs from 'fs/promises';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { initCronJobs, runScraperPipeline } from './cron.js';
+
+dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DATA_FILE = path.join(__dirname, 'data', 'movies.json');
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
 
-// API route to get current movie data
-app.get("/api/movies", async (req, res) => {
+// API Route: Get movies from cached JSON store
+app.get('/api/movies', async (req, res) => {
   try {
-    const data = getFallbackData();
-    res.json(data);
+    const fileExists = await fs.stat(DATA_FILE).then(() => true).catch(() => false);
+
+    if (!fileExists) {
+      return res.status(200).json({ status: 'pending', data: [] });
+    }
+
+    const rawData = await fs.readFile(DATA_FILE, 'utf-8');
+    const movies = JSON.parse(rawData);
+
+    res.status(200).json({ status: 'success', data: movies });
   } catch (error) {
-    res.status(500).json({ error: "Failed to fetch movie listings" });
+    console.error('Error serving /api/movies:', error);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch movies' });
   }
 });
 
-// Force refresh endpoint
-app.post("/api/refresh", async (req, res) => {
-  try {
-    const { date } = req.body || {};
-    const newData = await scrapeBookMyShow(date);
-    res.json({ success: true, data: newData });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+// API Route: Manual trigger for instant re-scraping
+app.post('/api/movies/sync', async (req, res) => {
+  runScraperPipeline(); // Run asynchronously in background
+  res.status(200).json({ status: 'initiated', message: 'Scraper sync process triggered' });
 });
-
-// Periodic automated scraper trigger (every 20 minutes)
-setInterval(() => {
-  console.log("[Server] Triggering scheduled BookMyShow refresh...");
-  scrapeBookMyShow().catch((err) =>
-    console.error("[Server] Scheduled refresh error:", err.message)
-  );
-}, 20 * 60 * 1000);
 
 app.listen(PORT, () => {
-  console.log(`[Server] Eleye Multiplex Backend API running on port ${PORT}`);
-  // Initial background scraper call
-  getFallbackData();
+  console.log(`[Server] Eleye backend running on http://localhost:${PORT}`);
+  console.log(`[Server] TMDB API Key loaded: ${process.env.TMDB_API_KEY ? 'Yes' : 'No'}`);
+  
+  // Start background cron jobs
+  initCronJobs();
 });
