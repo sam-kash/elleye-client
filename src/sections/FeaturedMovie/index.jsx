@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FaClock, FaStar, FaTicketAlt, FaPlay } from "react-icons/fa";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -7,10 +7,11 @@ import Container from "../../components/ui/Container";
 import SectionTitle from "../../components/ui/SectionTitle";
 import TrailerModal from "../../components/ui/TrailerModal";
 import { SITE } from "../../constants/site";
+import { fetchLiveMovies } from "../../services/api";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const featuredMovieData = {
+const INITIAL_FEATURED = {
   title: "Spider-Man: Brand New Day",
   language: "English / Hindi (3D)",
   duration: "2h 15m",
@@ -19,13 +20,37 @@ const featuredMovieData = {
   audioFormat: "3D • Dolby Atmos / 7.1",
   synopsis:
     "Peter Parker navigates a new era in New York City, confronting powerful new threats while balancing his identity and duty on the big screen.",
-  poster: "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/spider-man-brand-new-day-et00380000.jpg",
+  poster: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80",
   showtimes: ["09:15 AM", "12:10 PM", "03:05 PM", "06:00 PM", "08:55 PM"],
 };
 
 export default function FeaturedMovie() {
   const sectionRef = useRef(null);
   const [trailerOpen, setTrailerOpen] = useState(false);
+  const [movieData, setMovieData] = useState(INITIAL_FEATURED);
+
+  useEffect(() => {
+    async function loadFeatured() {
+      const liveData = await fetchLiveMovies();
+      if (liveData && liveData.length > 0) {
+        const top = liveData[0];
+        setMovieData({
+          title: top.title,
+          language: top.language || "English / Hindi (3D)",
+          duration: top.duration || "2h 15m",
+          certificate: top.certificate || "U/A 13+",
+          rating: top.imdbRating ? `${top.imdbRating} IMDb` : "8.6 IMDb",
+          synopsis: top.synopsis || INITIAL_FEATURED.synopsis,
+          poster: top.poster && !top.poster.includes("bmscdn.com") ? top.poster : INITIAL_FEATURED.poster,
+          showtimes: Array.isArray(top.showtimes)
+            ? top.showtimes.map((st) => (typeof st === "string" ? st : st.time))
+            : INITIAL_FEATURED.showtimes,
+        });
+      }
+    }
+    loadFeatured();
+  }, []);
+
 
   useLayoutEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -95,14 +120,14 @@ export default function FeaturedMovie() {
             <div className="relative aspect-[2/3] overflow-hidden md:aspect-auto md:min-h-[38rem]">
               <img
                 data-feature-poster
-                src={featuredMovieData.poster}
-                alt={`${featuredMovieData.title} film poster`}
+                src={movieData.poster}
+                alt={`${movieData.title} film poster`}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover will-change-transform"
                 onError={(e) => {
                   e.target.onerror = null;
-                  e.target.src = "/src/assets/images/featured-movie-poster.jpg";
+                  e.target.src = INITIAL_FEATURED.poster;
                 }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#171717]/60" />
@@ -114,22 +139,22 @@ export default function FeaturedMovie() {
               </p>
 
               <h2 data-feature-reveal className="font-['Bebas_Neue'] text-5xl leading-none text-white md:text-7xl">
-                {featuredMovieData.title}
+                {movieData.title}
               </h2>
 
               <div data-feature-reveal className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-zinc-300">
                 <span className="inline-flex items-center gap-2 font-medium">
-                  <FaClock className="text-[#F4DB25]" /> {featuredMovieData.duration}
+                  <FaClock className="text-[#F4DB25]" /> {movieData.duration}
                 </span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs">{featuredMovieData.language}</span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs">{featuredMovieData.certificate}</span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs">{movieData.language}</span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs">{movieData.certificate}</span>
                 <span className="inline-flex items-center gap-2 font-semibold text-[#F4DB25]">
-                  <FaStar /> {featuredMovieData.rating}
+                  <FaStar /> {movieData.rating}
                 </span>
               </div>
 
               <p data-feature-reveal className="mt-7 max-w-xl text-base leading-7 text-zinc-300 md:text-lg md:leading-8">
-                {featuredMovieData.synopsis}
+                {movieData.synopsis}
               </p>
 
               <div data-feature-reveal className="mt-9">
@@ -137,12 +162,12 @@ export default function FeaturedMovie() {
                   BookMyShow Available Showtimes
                 </p>
                 <div className="flex flex-wrap gap-3" aria-label="Today's showtimes">
-                  {featuredMovieData.showtimes.map((time) => (
+                  {movieData.showtimes.map((time) => (
                     <button
                       data-feature-showtime
                       key={time}
                       onClick={openBooking}
-                      className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-zinc-200 transition hover:border-[#F4DB25] hover:bg-[#F4DB25] hover:text-black"
+                      className="rounded-full border border-[#F4DB25]/40 bg-[#F4DB25]/10 px-4 py-2 text-sm text-[#F4DB25] transition hover:border-[#F4DB25] hover:bg-[#F4DB25] hover:text-black"
                     >
                       {time}
                     </button>
@@ -173,7 +198,7 @@ export default function FeaturedMovie() {
       <TrailerModal
         isOpen={trailerOpen}
         onClose={() => setTrailerOpen(false)}
-        title={featuredMovieData.title}
+        title={movieData.title}
         videoId="JfVOs4VSpmA"
       />
     </>

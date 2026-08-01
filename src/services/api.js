@@ -6,12 +6,20 @@ export async function fetchLiveMovies() {
       headers: { Accept: "application/json" },
     });
     if (!res.ok) throw new Error("API response not ok");
-    const data = await res.json();
-    if (data && data.movies && data.movies.length > 0) {
-      return data;
+    const result = await res.json();
+    const moviesList = Array.isArray(result)
+      ? result
+      : result?.data || result?.movies;
+
+    if (Array.isArray(moviesList) && moviesList.length > 0) {
+      return moviesList;
     }
   } catch (error) {
-    console.warn("[API Service] Backend API offline or unreachable, using fallback dataset:", error.message);
+    console.warn(
+      "[API Service] Backend API offline or unreachable, using fallback dataset:",
+      error.message
+    );
   }
   return null;
 }
+

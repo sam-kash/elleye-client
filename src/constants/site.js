@@ -10,5 +10,5 @@ export const SITE = {
   googleMapsUrl: "https://maps.google.com/?q=Eleye+Multiplex+Jorhat",
   instagram: "https://www.instagram.com/eleyemultiplex/?hl=en",
   facebook: "https://www.facebook.com/p/Eleye-Multiplex-100087290111490/",
-  apiEndpoint: "http://localhost:3001/api/movies",
+  apiEndpoint: "http://localhost:5000/api/movies",
 };
