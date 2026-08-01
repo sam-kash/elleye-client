@@ -30,7 +30,7 @@ export default function Content({ onExploreMovies }) {
             data-hero-description
             className="mt-8 max-w-xl text-base leading-7 text-zinc-300 sm:text-lg md:text-xl md:leading-8"
           >
-            Step into Eleye Multiplex, Jorhat — where stories come alive on the big screen with premier audio, comfortable seating, and rich acoustics.
+            Step into Eleye Multiplex, Jorhat where stories come alive on the big screen with premier audio, comfortable seating, and rich acoustics.
           </p>
 
           <div data-hero-button className="mt-10">
