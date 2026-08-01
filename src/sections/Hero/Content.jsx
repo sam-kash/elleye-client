@@ -6,7 +6,7 @@ export default function Content({ onExploreMovies }) {
   return (
     <div
       data-hero-content
-      className="relative z-20 flex h-full items-end pb-24 md:items-center md:pb-0"
+      className="relative z-20 flex h-full items-end pb-24 md:items-center md:pb-0 lg:pt-28"
     >
       <Container>
         <div className="max-w-4xl">

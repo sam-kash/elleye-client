@@ -106,7 +106,7 @@ export default function FeaturedMovie() {
       <section
         ref={sectionRef}
         id="featured-movie"
-        className="relative z-30 bg-[#090909] py-24 md:-mt-16 md:py-28"
+        className="relative z-30 bg-[#090909] py-24 md:-mt-16 md:py-28 lg:mt-0"
       >
         <Container>
           <div data-feature-reveal>
@@ -115,7 +115,7 @@ export default function FeaturedMovie() {
 
           <article
             data-feature-reveal
-            className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#171717] shadow-2xl shadow-black/60 md:grid md:grid-cols-[minmax(18rem,0.75fr)_1fr]"
+            className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#171717] shadow-2xl shadow-black/60 md:grid md:grid-cols-[minmax(20rem,0.82fr)_1fr]"
           >
             <div className="relative aspect-[2/3] overflow-hidden md:aspect-auto md:min-h-[38rem]">
               <img
