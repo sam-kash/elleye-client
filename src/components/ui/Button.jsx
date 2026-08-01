@@ -1,30 +1,29 @@
 const variants = {
   primary: `
-    bg-white
+    bg-[#F4DB25]
     text-black
-    hover:bg-white/85
+    shadow-lg shadow-[#F4DB25]/20
+    hover:bg-[#ffe94a]
   `,
   secondary: `
-    bg-[rgba(109,109,110,0.7)]
+    bg-zinc-800
     text-white
-    backdrop-blur-sm
-    hover:bg-[rgba(109,109,110,0.5)]
+    hover:bg-zinc-700
   `,
   outline: `
     border
-    border-white/70
-    bg-transparent
-    text-white
+    border-white/20
+    bg-white/5
+    text-zinc-200
     hover:border-white
-    hover:bg-white/10
+    hover:bg-white/15
   `,
   accent: `
-    border border-[#fff48a]/80
-    bg-[#F4DB25]
-    text-black
-    shadow-[0_8px_22px_rgba(244,219,37,0.18),inset_0_1px_0_rgba(255,255,255,0.6)]
-    hover:bg-[#ffe94a]
-    hover:shadow-[0_12px_28px_rgba(244,219,37,0.28),inset_0_1px_0_rgba(255,255,255,0.7)]
+    border border-[#F4DB25]/40
+    bg-[#F4DB25]/10
+    text-[#F4DB25]
+    hover:bg-[#F4DB25]
+    hover:text-black
   `,
 };
 
@@ -36,8 +35,8 @@ export default function Button({
   ...props
 }) {
   const sizes = {
-    sm: "px-4 py-1.5 text-[0.85rem] gap-1.5",
-    md: "px-6 py-2 text-[1.05rem] gap-2.5",
+    sm: "px-5 py-2.5 text-xs sm:text-sm gap-2.5",
+    md: "px-7 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base gap-3",
   };
 
   return (
@@ -46,16 +45,15 @@ export default function Button({
         inline-flex
         items-center
         justify-center
-        rounded-[3px]
-        font-medium
-        tracking-[-0.01em]
-        transition-colors
-        duration-150
+        whitespace-nowrap
+        rounded-full
+        font-semibold
+        tracking-wide
+        transition-all
+        duration-300
         focus:outline-none
         focus-visible:ring-2
-        focus-visible:ring-white/60
-        focus-visible:ring-offset-2
-        focus-visible:ring-offset-[#090909]
+        focus-visible:ring-[#F4DB25]
         disabled:pointer-events-none
         disabled:opacity-50
         ${sizes[size]}

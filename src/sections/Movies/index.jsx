@@ -85,9 +85,13 @@ export default function Movies() {
           <SectionTitle eyebrow="Now Showing at Eleye" title="Current Screenings" />
         </div>
 
-        <div className="-mr-6 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-5 pr-6 [scrollbar-width:none] md:mr-0 md:grid md:grid-cols-3 md:overflow-visible md:pr-0">
+        <div className="-mx-7 flex snap-x snap-mandatory gap-5 overflow-x-auto px-7 pb-6 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
           {moviesList.map((movie, idx) => (
-            <div data-movies-reveal key={`${movie.title}-${movie.language}-${idx}`}>
+            <div
+              data-movies-reveal
+              key={`${movie.title}-${movie.language}-${idx}`}
+              className="w-[82vw] max-w-[340px] shrink-0 snap-center md:w-auto md:max-w-none md:shrink"
+            >
               <MovieCard movie={movie} onBook={openBooking} />
             </div>
           ))}

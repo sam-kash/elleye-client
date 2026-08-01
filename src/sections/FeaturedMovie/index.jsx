@@ -134,15 +134,15 @@ export default function FeaturedMovie() {
             </div>
 
             <div className="flex flex-col justify-center px-6 py-10 sm:px-10 md:px-14 md:py-14">
-              <p data-feature-reveal className="mb-4 text-xs font-semibold uppercase tracking-[6px] text-[#F4DB25]">
+              <p data-feature-reveal className="mb-3 text-[11px] font-semibold uppercase tracking-[4px] text-[#F4DB25] sm:text-xs sm:tracking-[6px]">
                 BookMyShow Live Screening
               </p>
 
-              <h2 data-feature-reveal className="font-['Bebas_Neue'] text-5xl leading-none text-white md:text-7xl">
+              <h2 data-feature-reveal className="font-['Bebas_Neue'] text-4xl leading-none text-white sm:text-5xl md:text-7xl">
                 {movieData.title}
               </h2>
 
-              <div data-feature-reveal className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-zinc-300">
+              <div data-feature-reveal className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-xs text-zinc-300 sm:mt-6 sm:text-sm">
                 <span className="inline-flex items-center gap-2 font-medium">
                   <FaClock className="text-[#F4DB25]" /> {movieData.duration}
                 </span>
@@ -153,21 +153,21 @@ export default function FeaturedMovie() {
                 </span>
               </div>
 
-              <p data-feature-reveal className="mt-7 max-w-xl text-base leading-7 text-zinc-300 md:text-lg md:leading-8">
+              <p data-feature-reveal className="mt-5 max-w-xl text-sm leading-6 text-zinc-300 sm:mt-7 sm:text-base sm:leading-7 md:text-lg md:leading-8">
                 {movieData.synopsis}
               </p>
 
-              <div data-feature-reveal className="mt-9">
-                <p className="mb-4 text-xs font-medium uppercase tracking-[4px] text-zinc-500">
+              <div data-feature-reveal className="mt-7 sm:mt-9">
+                <p className="mb-3 text-[11px] font-medium uppercase tracking-[3px] text-zinc-500 sm:mb-4 sm:tracking-[4px]">
                   BookMyShow Available Showtimes
                 </p>
-                <div className="flex flex-wrap gap-3" aria-label="Today's showtimes">
+                <div className="flex flex-wrap gap-2.5 sm:gap-3.5" aria-label="Today's showtimes">
                   {movieData.showtimes.map((time) => (
                     <button
                       data-feature-showtime
                       key={time}
                       onClick={openBooking}
-                      className="rounded-full border border-[#F4DB25]/40 bg-[#F4DB25]/10 px-4 py-2 text-sm text-[#F4DB25] transition hover:border-[#F4DB25] hover:bg-[#F4DB25] hover:text-black"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-[#F4DB25]/45 bg-[#F4DB25]/10 px-4.5 py-2 text-xs font-semibold tracking-wide text-[#F4DB25] transition duration-300 hover:border-[#F4DB25] hover:bg-[#F4DB25] hover:text-black focus:outline-none sm:px-6 sm:py-3 sm:text-sm"
                     >
                       {time}
                     </button>
@@ -175,8 +175,8 @@ export default function FeaturedMovie() {
                 </div>
               </div>
 
-              <div data-feature-reveal className="mt-10 flex flex-wrap items-center gap-4">
-                <Button type="button" onClick={openBooking}>
+              <div data-feature-reveal className="mt-8 flex flex-col gap-3.5 sm:mt-10 sm:flex-row sm:items-center sm:gap-4">
+                <Button type="button" onClick={openBooking} className="w-full sm:w-auto">
                   <FaTicketAlt aria-hidden="true" />
                   Book on BookMyShow
                 </Button>
@@ -184,7 +184,7 @@ export default function FeaturedMovie() {
                 <button
                   type="button"
                   onClick={() => setTrailerOpen(true)}
-                  className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-semibold uppercase tracking-[2px] text-zinc-200 transition duration-300 hover:border-white hover:bg-white/15 focus:outline-none"
+                  className="inline-flex w-full items-center justify-center whitespace-nowrap gap-3 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-semibold tracking-wide text-zinc-200 transition duration-300 hover:border-white hover:bg-white/15 focus:outline-none sm:w-auto sm:px-8 sm:py-4 sm:text-base"
                 >
                   <FaPlay className="text-[#F4DB25] text-xs" />
                   Watch Trailer

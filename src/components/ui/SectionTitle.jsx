@@ -3,14 +3,14 @@ export default function SectionTitle({
   title,
 }) {
   return (
-    <div className="mb-10">
+    <div className="mb-8 md:mb-12">
       {eyebrow && (
-        <p className="mb-3 uppercase tracking-[6px] text-[#F4DB25] text-sm">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[4px] text-[#F4DB25] sm:text-sm sm:tracking-[6px]">
           {eyebrow}
         </p>
       )}
 
-      <h2 className="text-4xl md:text-5xl font-normal leading-none">
+      <h2 className="font-['Bebas_Neue'] text-3xl sm:text-4xl md:text-5xl leading-tight text-white tracking-wide">
         {title}
       </h2>
     </div>

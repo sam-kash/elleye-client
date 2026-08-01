@@ -85,35 +85,44 @@ export default function Schedule() {
           <SectionTitle eyebrow="BookMyShow Today's Schedule" title="Showtimes & Tickets" />
         </div>
 
-        <div className="relative space-y-5 before:absolute before:bottom-7 before:left-6 before:top-7 before:w-px before:bg-white/10 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 md:before:hidden">
+        <div className="space-y-6 md:grid md:grid-cols-2 md:gap-6 md:space-y-0">
           {schedule.map(({ label, range, icon: Icon, shows }) => (
             <article
               data-schedule-reveal
               key={label}
-              className="relative rounded-3xl border border-white/10 bg-[#090909] p-6 pl-16 transition-colors duration-300 hover:border-white/20 md:pl-6"
+              className="rounded-3xl border border-white/10 bg-[#141414] p-6 sm:p-8 transition-all duration-300 hover:border-white/20 hover:bg-[#181818]"
             >
-              <div className="absolute left-3 top-6 grid h-7 w-7 place-items-center rounded-full border border-[#F4DB25]/35 bg-[#171717] text-sm text-[#F4DB25] md:relative md:left-auto md:top-auto md:mb-7">
-                <Icon aria-hidden="true" />
-              </div>
-
-              <div className="md:flex md:items-start md:justify-between">
+              <div className="flex items-center gap-3.5 border-b border-white/10 pb-4 mb-5">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[#F4DB25]/30 bg-[#F4DB25]/10 text-base text-[#F4DB25]">
+                  <Icon aria-hidden="true" />
+                </div>
                 <div>
-                  <h3 className="font-['Bebas_Neue'] text-3xl leading-none text-white">{label}</h3>
-                  <p className="mt-1 text-xs uppercase tracking-[3px] text-zinc-500">{range}</p>
+                  <h3 className="text-xl font-bold tracking-wide text-white">{label}</h3>
+                  <p className="mt-0.5 text-xs font-medium text-zinc-400">{range}</p>
                 </div>
               </div>
 
-              <div className="mt-6 space-y-3">
+              <div className="space-y-4">
                 {shows.map((show, idx) => (
-                  <div key={`${show.movie}-${show.time}-${idx}`} className="flex items-center justify-between gap-3 border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
-                    <div>
-                      <span className="block text-sm text-zinc-200">{show.movie}</span>
-                      <span className="text-[10px] uppercase tracking-wider text-zinc-500">{show.audio}</span>
+                  <div
+                    key={`${show.movie}-${show.time}-${idx}`}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-2xl border border-white/5 bg-white/[0.03] p-4 transition duration-300 hover:border-white/10 hover:bg-white/[0.06]"
+                  >
+                    <div className="space-y-1.5">
+                      <h4 className="text-sm font-semibold leading-snug text-zinc-100 sm:text-base">
+                        {show.movie}
+                      </h4>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-block rounded-md bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+                          {show.audio}
+                        </span>
+                      </div>
                     </div>
+
                     <button
                       type="button"
                       onClick={openBooking}
-                      className="rounded-full border border-[#F4DB25]/45 px-3.5 py-1.5 text-xs font-semibold text-[#F4DB25] transition hover:bg-[#F4DB25] hover:text-black focus:outline-none"
+                      className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#F4DB25] px-6 py-3 text-xs font-bold tracking-wide text-black transition-all duration-300 hover:bg-[#ffe94a] hover:scale-105 active:scale-95 shadow-md shadow-[#F4DB25]/20 focus:outline-none sm:text-sm"
                     >
                       {show.time}
                     </button>
